@@ -41,6 +41,10 @@ Agent-authored `in_review` plus an agent assignee is `400 invalid_issue_disposit
 
 PR 64 step 6 (Auditor sets the gate `done`) is superseded. Do not merge that PR.
 
+## Merge (Jo only, 2026-11-25)
+
+Only Jo squash-merges. Do not run `gh pr merge`, do not merge via the GitHub API or UI, and do not push to `master` or `main`. Branch protection is not permission. ASP-1007 measured 10 required checks, `strict: true`, `enforce_admins: true`, and no `required_pull_request_reviews` block. A missing review requirement does not authorize an agent merge. A Paperclip confirmation accept is not a merge. When a PR is ready, comment that it is ready for Jo's squash-merge and set the issue `in_review` with no agent assignee. Do not request an admin bypass.
+
 Re-GET agent ids before every assign. A stale UUID is `404 Agent not found`.
 
 ## Ticket template
