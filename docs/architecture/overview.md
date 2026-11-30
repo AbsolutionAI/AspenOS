@@ -2,7 +2,7 @@
 
 **Canonical product SoR:** [`docs/sor/MASTER_SPEC.md`](../sor/MASTER_SPEC.md) (AspenGrove v4.0 — Three Organs).  
 **ADRs:** [`docs/adr/README.md`](../adr/README.md)  
-**Last architecture review:** [`docs/ops/WEEKLY_ARCHITECTURE_REVIEW_2026-10-12.md`](../ops/WEEKLY_ARCHITECTURE_REVIEW_2026-10-12.md) (ASP-773)
+**Last architecture review:** [`docs/ops/WEEKLY_ARCHITECTURE_REVIEW_2026-11-30.md`](../ops/WEEKLY_ARCHITECTURE_REVIEW_2026-11-30.md) (ASP-1007)
 
 This monorepo is the **AspenOS / Starship Alpha** implementation tree. Product boundaries:
 
@@ -34,12 +34,13 @@ OS:           Ubuntu 24.04 · systemd · AppArmor · cgroups · optional C11 san
 
 - Safety-adjacent bus path: agents emit **`propose_act` only** until **dual human authorization** (G8 wired in `aspen_edge.gate` / EdgeRRM; monorepo gatekeeper **P1+P2** in `src/python/gatekeeper/`; contract `docs/security/ACT_GATE_CONTRACT.md`; ADR-0009 Accepted design+P1+P2).
 - E-stop: `aspen.safety.estop` highest precedence on every RRM; clear requires dual `authorize_clear`.
-- Sim default under fiscal freeze: `ASPEN_SIM=1`; plant-range cell `status: sim_only` until G9/physical gate (ASP-418). Operator-of-record binding for non-sim is **ADR-0012 (Proposed)**.
+- Sim default under fiscal freeze: `ASPEN_SIM=1`; plant-range cell `status: sim_only` until G9/physical gate (ASP-418). Operator-of-record binding for non-sim is **ADR-0012 (Proposed)**. Steps 1–2 (local JSON registry + gatekeeper refuse outside `light-cell`) are on master. That is not acceptance.
 - Single-plant arm guard (H-018): emit-side LangGraph + scheduler busy-plant — **closed** ASP-533.
 - Cross-plant ACL: **plant-edge → plant-alpha denied** (H-021 / ASP-369); ops-initiated alpha→edge retained.
 - Tool anomaly (H-015): fail-open detector over audit events (`src/python/sentinel/tool_anomaly.py`). Live consumer publishes `aspen.sentinel.tools.anomaly` (`tool_anomaly_consumer.py`, ASP-687). Investigation lead, not a deny path.
 - Fleet bus: monorepo publishes **`aspen.fleet.*` alongside** legacy `starship.*`/`agnetic.*` dual (ASP-596); ADR-0011 sunset **not** filed.
-- Execution isolation (ADR-0013): Paperclip `isolated_workspace` + `git_worktree` is live. QA fail-closes unless `sourceIssueId` is the issue or its parent (ASP-736). The 2026-10-04 ASP-733 PASS remains void.
+- Execution isolation (ADR-0013): Paperclip `isolated_workspace` + `git_worktree` is live. QA fail-closes unless `sourceIssueId` is the issue or its parent (worker `pin_owner_ok`; ASP-736 is still `in_review`). The 2026-10-04 ASP-733 PASS remains void.
+- C11 smoke gate (ADR-0010 / ASP-807): overhead p50 `< 2ms` versus Python, plus absolute ceiling `< 5ms`. The July absolute `< 2ms` line is not the required CI check.
 
 ## Runtime paths (target)
 

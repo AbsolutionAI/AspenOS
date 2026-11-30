@@ -1,6 +1,6 @@
 # ADR-0012: Authenticated operator-of-record binding for DualHumanGate
 
-**Status:** Proposed — 2026-08-31. Reconfirmed Proposed by ASP-739 (2026-10-05) and ASP-773 (2026-10-12). Cell TLS templates (ASP-684) do not bind `human_id`. Do not Accept before a non-sim arm.  
+**Status:** Proposed — 2026-08-31. Reconfirmed Proposed by ASP-739 (2026-10-05), ASP-773 (2026-10-12), and ASP-1007 (2026-11-30). Steps 1–2 are on master (`7403cca`): local JSON registry and a gatekeeper refuse outside `profile == light-cell`. That is not acceptance. Cell TLS templates (ASP-684) do not bind `human_id`. Do not Accept before a non-sim arm.  
 **Paperclip:** ASP-534 · Parent ASP-530 (Weekly Architecture Review)  
 **Related:** ADR-0003 (fleet/edge safety contracts) · ADR-0007 (authz subjects) · ADR-0009 (capability gatekeepers) · H-016 / G8 DualHumanGate (`aspen-edge-rrm`)  
 **Trigger:** Before any non-sim arm (G9+)  
@@ -172,8 +172,8 @@ Before any process may publish `aspen.edge.<node>.authorize` or `aspen.safety.au
 
 ## Implementation follow-ups (out of scope here)
 
-1. Operator registry schema in aspen-contracts + local JSON/SQLite enrollment CLI  
-2. Publisher binding check in edge-rrm / gatekeeper when profile ≠ sim  
+1. Operator registry schema in aspen-contracts + local JSON/SQLite enrollment CLI — **landed** as local JSON + CLI (`7403cca`). Not acceptance. Not in aspen-contracts.  
+2. Publisher binding check in edge-rrm / gatekeeper when profile ≠ sim — **landed in the gatekeeper shim only** (`_check_operator_binding`). Skip is `light-cell`, not every sim name. Not acceptance.  
 3. NATS authorize subject ACLs tied to operator nkeys  
 4. Sentinel/HMI “approve” button resolves session → `human_id` then publishes  
 5. Optional Matrix bot: resolve MXID → registry → publish authorize (never trust raw room text as `human_id`)  
