@@ -48,7 +48,6 @@ fi
 echo ""
 echo "=== Enabling services ==="
 sudo systemctl enable "${SERVICES[@]}" agnetic-mesh.target 2>/dev/null || true
-sudo systemctl enable agnetic-agent@proxy.service agnetic-agent@romi.service agnetic-agent@ergo.service 2>/dev/null || true
 
 echo ""
 echo "=== Current status ==="
