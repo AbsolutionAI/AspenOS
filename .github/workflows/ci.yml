@@ -7,6 +7,8 @@ on:
     branches: [main, master]
 
 jobs:
+  # Required check. Same targets as `make verify` (lint, format-check). Ruff is
+  # blocking: no `|| true`.
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -15,8 +17,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install ruff
-      - run: ruff check agents/ dashboard/ services/ || true
-      - run: ruff format --check agents/ dashboard/ services/ || true
+      - run: make lint
+      - run: make format-check
 
   security-devonly-isolation:
     runs-on: ubuntu-latest
@@ -59,6 +61,7 @@ jobs:
   # where a non-zero exit gets misread as a regression in the change under review.
   # Deliberately no continue-on-error / always(): the only way past this gate is a
   # deliberate settings change, not an ignore-click.
+  # Runs `make test` (same target as `make verify`).
   python-test-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -75,10 +78,10 @@ jobs:
         run: pip install pytest pytest-asyncio pyyaml
       - name: Record interpreter
         run: python -VV
-      # -rs so the four optional-dependency skips print their reasons in the log
-      # instead of being an unexplained "s" in the progress output.
+      # `make test` runs pytest with -rs so the four optional-dependency skips
+      # print their reasons in the log instead of being an unexplained "s".
       - name: Full Python suite (tests/)
-        run: python -m pytest tests/ -v --tb=short -rs
+        run: make test PYTHON=python
 
   security-nats-tls:
     runs-on: ubuntu-latest
@@ -96,6 +99,9 @@ jobs:
       - name: H-024 TLS-by-default fixtures
         run: python -m pytest tests/test_nats_tls_default.py -q
 
+  # Required check. `make smoke` is the smoke leg of `make verify`; this job
+  # keeps its own setup (pinned sibling repos, nats-server) and calls the script
+  # directly, unchanged.
   smoke:
     runs-on: ubuntu-latest
     steps:
