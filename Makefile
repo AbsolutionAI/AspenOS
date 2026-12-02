@@ -1,9 +1,11 @@
 SHELL := /bin/bash
 CARGO := cargo
 GO := go
+PYTHON ?= python3
+LINT_PATHS ?= agents dashboard services
 export PATH := $(HOME)/.cargo/bin:$(HOME)/.local/bin:$(PATH)
 
-.PHONY: all build build-agent cli install uninstall run dev stop clean status profile sandbox smoke bench iso-smoke policyexec starshipd heald c11 iso-boot
+.PHONY: all build build-agent cli install uninstall run dev stop clean status profile sandbox smoke bench iso-smoke policyexec starshipd heald c11 iso-boot lint format-check test verify verify-fast
 
 all: build build-agent
 
@@ -97,6 +99,27 @@ bench:
 
 nats-accounts:
 	@bash scripts/gen-nats-accounts.sh --out $(or $(OUT),nats/creds)
+
+# ─── Quality gate ───────────────────────────────────────────────────
+# `make verify` is the single definition of "green": lint + format + tests +
+# smoke. CI runs the same targets, split across the existing required jobs
+# (lint, python-test-suite, smoke) so check names stay unchanged.
+#   make verify-fast  lint + format + tests only (no go/gcc/nats needed)
+#   make verify       verify-fast + `make smoke` (needs go, gcc, libseccomp-dev,
+#                     nats-server; see AGENTS.md)
+# Needs: pip install ruff pytest pytest-asyncio pyyaml
+lint:
+	ruff check $(LINT_PATHS)
+
+format-check:
+	ruff format --check $(LINT_PATHS)
+
+test:
+	$(PYTHON) -m pytest tests/ -v --tb=short -rs
+
+verify-fast: lint format-check test
+
+verify: verify-fast smoke
 
 # ─── Smoke tests ────────────────────────────────────────────────────
 smoke:

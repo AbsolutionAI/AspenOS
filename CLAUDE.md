@@ -1,3 +1,6 @@
+> **SUPERSEDED.** This file is stale (it describes v2.2.0) and is kept for history only.
+> Agent and contributor instructions now live in [`AGENTS.md`](AGENTS.md). Run `make verify` before claiming work is done.
+
 # Starship OS v2.2.0
 
 A native AI operating system for complex system control. AI agents are first-class system services.

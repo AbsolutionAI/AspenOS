@@ -1,0 +1,29 @@
+# Fast checks only (target: a few seconds). The full gate is `make verify`.
+# Setup: pip install pre-commit ruff && pre-commit install
+# ruff runs from your PATH (same binary `make lint` uses), so local and CI agree.
+exclude: '^(archive/|third_party/|runs/|debian/)'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check
+        language: system
+        types: [python]
+        files: '^(agents|dashboard|services)/'
+      - id: ruff-format-check
+        name: ruff format --check
+        entry: ruff format --check
+        language: system
+        types: [python]
+        files: '^(agents|dashboard|services)/'

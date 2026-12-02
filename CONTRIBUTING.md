@@ -10,8 +10,8 @@ Thank you for your interest in contributing!
 
 ## Contribution Process
 1. Fork the repo and create a feature branch.
-2. Follow the coding standards in `CLAUDE.md` / existing code.
-3. Ensure tests pass (`make smoke` or equivalent).
+2. Follow the rules in `AGENTS.md` / existing code.
+3. Ensure `make verify` passes (`make verify-fast` for a quick loop).
 4. Submit a Pull Request with clear description.
 
 ## Contributor License Agreement (CLA)
